@@ -1,3 +1,5 @@
 User-agent: *
+# 暂不公开：页面带 noindex，搜索引擎需要能抓取页面才能看到 noindex 并移除收录。
+# 正式发布时删除 vercel.json 里的 X-Robots-Tag 和 index.html 里的 robots meta。
 Allow: /
 Disallow: /api/
