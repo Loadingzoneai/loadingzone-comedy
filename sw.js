@@ -2,9 +2,9 @@
  * - 网页外壳（页面、样式、脚本、图标、入场图片）始终先取最新版本，同时存一份，没网时也能打开；
  * - /api/ 接口、付款、登录永远走网络，不缓存，保证演出和会员状态是最新的；
  * - 没有网络时，至少能打开网站外壳并显示提示。 */
-const VERSION = 'lz-shell-v1';
+const VERSION = 'lz-shell-v2';
 const SHELL = [
-  '/', '/index.html', '/styles.css', '/intro.css', '/app.js', '/site.js', '/intro.js',
+  '/', '/index.html', '/styles.css', '/intro.css', '/app.js', '/site.js', '/shop.js', '/intro.js',
   '/logo.png', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/apple-touch-icon.png',
   '/intro-assets/theatre-curtain.jpg', '/hero-home.jpeg'
 ];

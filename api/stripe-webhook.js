@@ -216,7 +216,9 @@ module.exports = async function handler(req, res) {
     switch (event.type) {
       case "checkout.session.completed":
       case "checkout.session.async_payment_succeeded":
-        if (obj && obj.mode === "subscription" && obj.subscription && obj.client_reference_id) {
+        if (obj && (obj.metadata || {}).kind === "merch") {
+          await require("../lib/merch").markPaid(serverDb, obj);
+        } else if (obj && obj.mode === "subscription" && obj.subscription && obj.client_reference_id) {
           await syncSubscription(await retrieveSubscription(typeof obj.subscription === "string" ? obj.subscription : obj.subscription.id), obj.client_reference_id);
           fulfilUser = obj.client_reference_id;
         } else if (obj && obj.mode === "payment" && obj.payment_status === "paid" && (obj.metadata || {}).renewal === "once") {

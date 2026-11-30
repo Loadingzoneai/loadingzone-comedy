@@ -87,3 +87,17 @@ button.card-link{background:none;border:0;padding:0;font:inherit;cursor:pointer;
 .login-switch button{flex:1;border:0;background:transparent;border-radius:999px;padding:9px 12px;font-weight:700;cursor:pointer;color:#555}
 .login-switch button.on{background:#111;color:#fff}
 .phone-row{display:flex;gap:8px}.phone-row select{flex:0 0 auto;max-width:46%;border:1px solid #ddd;border-radius:12px;padding:12px;background:#fff;color:#111}.phone-row input{flex:1;min-width:0}
+.merch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start}
+.merch-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.merch-card img{display:block;width:100%;height:auto;background:#111}
+.merch-body{padding:18px;display:grid;gap:8px}.merch-body h3{margin:0;font-size:20px}.merch-body p{margin:0;color:#666;font-size:14px}
+.merch-price{font-size:22px;font-weight:900}.merch-price.struck{text-decoration:line-through;color:#999;font-size:16px;font-weight:700}
+.merch-member-price{color:#a86b00;font-weight:800}.merch-member-price.on{font-size:22px;color:#d94a32}
+.merch-stock{font-size:12px;color:#a25b00}.merch-stock.out{color:#999}
+.merch-opt{display:grid;gap:4px;font-size:13px}.merch-opt select{padding:9px;border:1px solid #ddd;border-radius:10px}
+.merch-actions{display:flex;gap:8px;align-items:center}.merch-actions input{width:70px;padding:10px;border:1px solid #ddd;border-radius:10px}
+.merch-cart{margin-top:30px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;max-width:640px}
+.merch-cart h3{margin-top:0}.merch-line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.merch-line.total{font-weight:900;border-bottom:0}
+.link-btn{background:none;border:0;color:#d94a32;cursor:pointer;font:inherit;padding:0 0 0 8px}
+#member-benefits .section{padding-top:20px}
+@media(max-width:900px){.merch-grid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.merch-grid{grid-template-columns:1fr}}
