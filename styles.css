@@ -64,3 +64,10 @@ button.card-link{background:none;border:0;padding:0;font:inherit;cursor:pointer;
 .btn.danger{border-color:#d9534f;color:#ff8a85}
 .btn.danger:hover{background:#d9534f;color:#fff}
 .editor-preview[hidden]{display:none}
+/* 图片按原始比例完整显示：横版、竖版海报都不裁切、不留黑边 */
+.poster img{height:auto;max-height:none;object-fit:initial}
+.gallery{align-items:flex-start}
+.gallery figure{flex:0 0 auto;height:auto;width:auto;max-height:none;background:transparent}
+.gallery img{width:auto;height:auto;max-height:380px;max-width:min(86vw,720px);object-fit:initial}
+@media(max-width:900px){.poster img{height:auto}.gallery figure{flex-basis:auto;height:auto}}
+@media(max-width:560px){.poster img{height:auto}.gallery figure{flex-basis:auto;height:auto}.gallery img{max-height:min(68vh,460px);max-width:86vw}}
