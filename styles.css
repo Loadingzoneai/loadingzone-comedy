@@ -71,3 +71,4 @@ button.card-link{background:none;border:0;padding:0;font:inherit;cursor:pointer;
 .gallery img{width:auto;height:auto;max-height:380px;max-width:min(86vw,720px);object-fit:initial}
 @media(max-width:900px){.poster img{height:auto}.gallery figure{flex-basis:auto;height:auto}}
 @media(max-width:560px){.poster img{height:auto}.gallery figure{flex-basis:auto;height:auto}.gallery img{max-height:min(68vh,460px);max-width:86vw}}
+.gallery figure:hover img{transform:none}
