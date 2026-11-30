@@ -69,3 +69,4 @@ button.card-link{background:none;border:0;padding:0;font:inherit;cursor:pointer;
 .a2hs-close{background:none;border:0;color:#999;font-size:22px;line-height:1;padding:4px 6px;cursor:pointer}
 @keyframes a2hsIn{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
 @media (display-mode: standalone){body{padding-top:env(safe-area-inset-top)}}
+.admin-return{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9998;background:#ffb52f;color:#111;font-weight:800;text-decoration:none;padding:10px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
