@@ -7,6 +7,7 @@
  */
 const { randomUUID } = require("crypto");
 const { testStripeKey } = require("../lib/stripe-key");
+const { memberFor } = require("../lib/server");
 const CITIES = new Set(["melbourne", "sydney", "brisbane"]);
 const PLANS = { monthly: { cents: 990, interval: "month", zh: "月付" }, annual: { cents: 9980, interval: "year", zh: "年付" } };
 const RENEWALS = new Set(["auto", "once"]);
@@ -29,6 +30,7 @@ function originFor(req) {
 }
 const cleanName = (v) => String(v || "").replace(/\s+/g, " ").trim();
 const cleanPhone = (v) => String(v || "").replace(/[\s()-]/g, "");
+const cleanEmail = (v) => String(v || "").trim().toLowerCase();
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return send(res, 405, { error: "Method not allowed" }); }
@@ -58,11 +60,15 @@ module.exports = async function handler(req, res) {
     const u = await fetch(root + "/auth/v1/user", { headers: { apikey: publicKey, Authorization: "Bearer " + token[1], Accept: "application/json" } });
     if (!u.ok) return send(res, 401, { error: "登录已过期，请重新登录。" });
     const user = await u.json();
-    if (!user || !user.id || !user.email) return send(res, 401, { error: "Account email is required." });
+    if (!user || !user.id || (!user.email && !user.phone)) return send(res, 401, { error: "请先登录。" });
 
-    const r = await fetch(root + "/rest/v1/members?user_id=eq." + encodeURIComponent(user.id) + "&select=id,stripe_customer_id,stripe_subscription_id,subscription_status,current_period_end,payment_mode&limit=1", { headers: db });
-    if (!r.ok) return send(res, 503, { error: "暂时无法确认会员状态，请稍后再试。" });
-    const member = (await r.json())[0];
+    let member;
+    try { member = await memberFor(user, "id,user_id,email,stripe_customer_id,stripe_subscription_id,subscription_status,current_period_end,payment_mode"); }
+    catch (_) { return send(res, 503, { error: "暂时无法确认会员状态，请稍后再试。" }); }
+    // 用手机号登录的会员没有账号邮箱：付款时填写的邮箱用来接收收据、会员卡和折扣码
+    const email = user.email || (member && member.email) || cleanEmail(body.email);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return send(res, 400, { error: "请填写有效的邮箱，用来接收会员卡和付款收据。" });
+    const ownerId = member && member.user_id ? member.user_id : user.id;
     if (member && member.stripe_subscription_id && member.payment_mode !== "one_time" && !["canceled", "incomplete_expired"].includes(member.subscription_status)) {
       return send(res, 409, { error: "你已经有自动续费的会员，请在会员中心管理现有订阅。" });
     }
@@ -70,22 +76,22 @@ module.exports = async function handler(req, res) {
     const profile = { full_name: name, phone, city, updated_at: new Date().toISOString() };
     const saved = member
       ? await fetch(root + "/rest/v1/members?id=eq." + member.id, { method: "PATCH", headers: { ...db, Prefer: "return=minimal" }, body: JSON.stringify(profile) })
-      : await fetch(root + "/rest/v1/members", { method: "POST", headers: { ...db, Prefer: "return=minimal" }, body: JSON.stringify({ ...profile, user_id: user.id, email: user.email }) });
+      : await fetch(root + "/rest/v1/members", { method: "POST", headers: { ...db, Prefer: "return=minimal" }, body: JSON.stringify({ ...profile, user_id: user.id, email }) });
     if (!saved.ok) return send(res, 503, { error: "会员资料保存失败，请稍后再试。" });
 
     const p = PLANS[plan];
     const params = new URLSearchParams();
     params.set("success_url", origin + "/#login?checkout=success");
     params.set("cancel_url", origin + "/#login?checkout=cancelled");
-    params.set("client_reference_id", user.id);
+    params.set("client_reference_id", ownerId);
     params.set("locale", "auto");
     if (member && member.stripe_customer_id) params.set("customer", member.stripe_customer_id);
-    else params.set("customer_email", user.email);
+    else params.set("customer_email", email);
     params.set("line_items[0][quantity]", "1");
     params.set("line_items[0][price_data][currency]", "aud");
     params.set("line_items[0][price_data][unit_amount]", String(p.cents));
     params.set("line_items[0][price_data][product_data][name]", "候场会员 Loading Zone Membership · " + p.zh + (renewal === "auto" ? "（自动续费）" : "（单次）"));
-    const meta = { user_id: user.id, city, plan, renewal };
+    const meta = { user_id: ownerId, city, plan, renewal };
     for (const [k, v] of Object.entries(meta)) params.set("metadata[" + k + "]", v);
     if (renewal === "auto") {
       params.set("mode", "subscription");

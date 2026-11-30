@@ -1,4 +1,4 @@
-const {send,user,db}=require('../lib/server');
+const {send,user,memberFor}=require('../lib/server');
 const {testStripeKey}=require('../lib/stripe-key');
 module.exports=async function(req,res){
   if(req.method!=='POST')return send(res,405,{error:'Method not allowed'});
@@ -6,8 +6,8 @@ module.exports=async function(req,res){
   if(!stripe.ok){console.error('[billing-portal] '+stripe.reason);return send(res,503,{error:'Test billing is not configured. '+stripe.reason});}
   try{
     const u=await user(req);
-    const rows=await db('members?user_id=eq.'+encodeURIComponent(u.id)+'&select=stripe_customer_id&limit=1');
-    const customer=rows[0]?.stripe_customer_id;
+    const m=await memberFor(u,'stripe_customer_id');
+    const customer=m?.stripe_customer_id;
     if(!customer)return send(res,404,{error:'No billing account exists for this member.'});
     const origin=String(req.headers.origin||'');
     if(!/^https:\/\/(loadingzonecomedy\.au|www\.loadingzonecomedy\.au|preview\.loadingzonecomedy\.au|loadingzone-comedy(?:-[a-z0-9-]+)?\.vercel\.app)$/.test(origin))return send(res,403,{error:'Invalid return destination.'});
