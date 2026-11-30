@@ -59,3 +59,4 @@ button.card-link{background:none;border:0;padding:0;font:inherit;cursor:pointer;
 .service-contact{margin-top:30px;background:#111;color:#fff;border-radius:22px;padding:30px}
 .service-contact p{color:#bbb}
 @media(max-width:900px){.services-grid{grid-template-columns:1fr}}
+.admin-return{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9998;background:#ffb52f;color:#111;font-weight:800;text-decoration:none;padding:10px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
