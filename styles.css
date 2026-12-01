@@ -101,3 +101,9 @@ button.card-link{background:none;border:0;padding:0;font:inherit;cursor:pointer;
 .link-btn{background:none;border:0;color:#d94a32;cursor:pointer;font:inherit;padding:0 0 0 8px}
 #member-benefits .section{padding-top:20px}
 @media(max-width:900px){.merch-grid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.merch-grid{grid-template-columns:1fr}}
+/* 过往演出：所有图片同样高度，宽度按图片自己的比例，左右滑动浏览 */
+.gallery{align-items:stretch}
+.gallery figure{flex:0 0 auto;width:auto;height:auto;max-width:none}
+.gallery img{height:380px;width:auto;max-width:none;max-height:none}
+@media(max-width:900px){.gallery figure{flex-basis:auto;height:auto}.gallery img{height:340px}}
+@media(max-width:560px){.gallery figure{flex-basis:auto;height:auto}.gallery img{height:300px;max-width:none;max-height:none}}
