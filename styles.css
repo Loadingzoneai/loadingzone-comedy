@@ -79,3 +79,9 @@ button.card-link{background:none;border:0;padding:0;font:inherit;cursor:pointer;
 .gallery img{height:380px;width:auto;max-width:none;max-height:none}
 @media(max-width:900px){.gallery figure{flex-basis:auto;height:auto}.gallery img{height:340px}}
 @media(max-width:560px){.gallery figure{flex-basis:auto;height:auto}.gallery img{height:300px;max-width:none;max-height:none}}
+/* 过往演出：框和图片同一个固定高度，宽度按图片比例 */
+.gallery figure{height:380px}
+.gallery img{height:100%;width:auto}
+.gallery-placeholder{height:100%;width:260px;display:grid;place-content:center;text-align:center;background:#111;color:var(--yellow);font-weight:900;letter-spacing:.12em}
+@media(max-width:900px){.gallery figure{height:340px}}
+@media(max-width:560px){.gallery figure{height:300px}.gallery-placeholder{width:200px}}
