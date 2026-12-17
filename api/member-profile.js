@@ -1,7 +1,21 @@
 const {send,user,db,memberFor}=require('../lib/server');
 const {upsertWalletPass,walletConfigured}=require('../lib/fulfil');
 // 会员本人资料：基本信息、会员状态、方案、专属折扣码、钱包卡链接
+// 内部测试登录和意见反馈也放在这个接口（?action=…），避免超过 Vercel 函数数量上限
+const T=require('../lib/testing');
+function actionOf(req){return String((req.query&&req.query.action)||new URL(req.url||'/','http://x').searchParams.get('action')||'')}
+function bodyOf(req){try{return typeof req.body==='string'?JSON.parse(req.body):(req.body||{})}catch{return {}}}
 module.exports=async function(req,res){
+  const action=actionOf(req);
+  if(action){
+    try{
+      if(req.method==='POST'&&action==='test-login')return await T.testLogin(req,res,bodyOf(req));
+      if(req.method==='POST'&&action==='feedback')return await T.feedback(req,res,bodyOf(req));
+      if(req.method==='GET'&&action==='feedback-list')return await T.listFeedback(req,res);
+      if(req.method==='POST'&&action==='feedback-status')return await T.markFeedback(req,res,bodyOf(req));
+      return send(res,404,{error:'Not found'});
+    }catch(e){return send(res,e.status||503,{error:e.message||'服务暂时不可用。'})}
+  }
   if(req.method!=='GET') return send(res,405,{error:'Method not allowed'});
   try{
     const u=await user(req);
