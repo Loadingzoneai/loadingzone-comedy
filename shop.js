@@ -6,6 +6,8 @@
   let shopLoading = null;
   let memberActive = false;
   let cart = [];
+  // 结算表单的选择（取货方式、城市、联系方式）单独保存：切换语言或重画购物车时不会丢
+  const co = { fulfil: 'pickup', city: '', name: '', phone: '', email: '' };
   try { cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]') || []; } catch { cart = []; }
   const saveCart = () => { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {} };
   const route = () => (location.hash.slice(1).split('?')[0] || 'home');
@@ -53,17 +55,19 @@
     const cities = (shop.settings || {}).cities || { melbourne: '墨尔本', sydney: '悉尼' };
     const token = sessionStorage.getItem('lz_member_token');
     return `<div class="merch-cart"><h3>${t('购物车', 'Cart')}</h3><div class="merch-cart-lines">${cart.map((c, i) => { const p = byId.get(c.id); return `<div class="merch-line"><span>${html(p.name)}${c.option ? '（' + html(c.option) + '）' : ''} × ${c.qty}</span><span>${money(unit(p) * c.qty)} <button type="button" class="link-btn" data-remove="${i}">${t('删除', 'Remove')}</button></span></div>`; }).join('')}</div>
-      <div class="merch-line total"><span>${t('商品合计', 'Subtotal')}</span><span>${money(sub)}</span></div>
+      <div class="merch-line"><span>${t('商品合计', 'Subtotal')}</span><span>${money(sub)}</span></div>
+      <div class="merch-line"><span>${co.fulfil === 'shipping' ? t('邮寄运费', 'Postage') : t('现场自取', 'Pick-up')}</span><span>${co.fulfil === 'shipping' ? money(shipCents) : t('免运费', 'Free')}</span></div>
+      <div class="merch-line total"><span>${t('合计', 'Total')}</span><span>${money(sub + (co.fulfil === 'shipping' ? shipCents : 0))}</span></div>
       ${memberActive ? `<p class="note">${t('你是候场会员，已按会员价计算。', 'You are a member — member prices applied.')}</p>` : `<p class="note">${t('会员可享会员价：', 'Members get member prices: ')}<a href="#login">${t('登录会员中心', 'sign in')}</a></p>`}
       ${shop.open ? `<form id="merch-checkout" class="join-form">
         <fieldset class="choice"><legend>${t('取货方式', 'Delivery')}</legend>
-          <label><input type="radio" name="fulfil" value="pickup" checked> ${t('演出现场自取（免运费）', 'Pick up at a show (free)')}</label>
-          <label><input type="radio" name="fulfil" value="shipping"> ${t('澳洲境内邮寄', 'Post within Australia')} · ${money(shipCents)}</label></fieldset>
-        <div class="field" id="merch-city-field"><label for="merch-city">${t('自取城市', 'Pick-up city')}</label><select id="merch-city">${Object.entries(cities).map(([k, v]) => `<option value="${k}">${html(t(v, k[0].toUpperCase() + k.slice(1)))}</option>`).join('')}</select><p class="note">${html((shop.settings || {}).pickupNote || '')}</p></div>
-        <p class="note" id="merch-ship-note" hidden>${t('收货地址在下一步付款页填写。', 'You will enter your address on the payment page.')}</p>
-        <div class="field"><label for="merch-name">${t('名字', 'Name')}</label><input id="merch-name" maxlength="60" required autocomplete="name"></div>
-        <div class="field"><label for="merch-phone">${t('电话', 'Phone')}</label><input id="merch-phone" type="tel" required autocomplete="tel" placeholder="04xx xxx xxx"></div>
-        <div class="field"><label for="merch-email">${t('邮箱（接收订单确认）', 'Email (for your receipt)')}</label><input id="merch-email" type="email" required autocomplete="email"></div>
+          <label><input type="radio" name="fulfil" value="pickup" ${co.fulfil === 'pickup' ? 'checked' : ''}> ${t('演出现场自取（免运费）', 'Pick up at a show (free)')}</label>
+          <label><input type="radio" name="fulfil" value="shipping" ${co.fulfil === 'shipping' ? 'checked' : ''}> ${t('澳洲境内邮寄', 'Post within Australia')} · ${money(shipCents)}</label></fieldset>
+        <div class="field" id="merch-city-field" ${co.fulfil === 'shipping' ? 'hidden' : ''}><label for="merch-city">${t('自取城市', 'Pick-up city')}</label><select id="merch-city">${Object.entries(cities).map(([k, v]) => `<option value="${k}" ${co.city === k ? 'selected' : ''}>${html(t(v, k[0].toUpperCase() + k.slice(1)))}</option>`).join('')}</select><p class="note">${html((shop.settings || {}).pickupNote || '')}</p></div>
+        <p class="note" id="merch-ship-note" ${co.fulfil === 'shipping' ? '' : 'hidden'}>${t('收货地址在下一步付款页填写，目前只寄澳洲境内。', 'You will enter your address on the payment page (Australia only).')}</p>
+        <div class="field"><label for="merch-name">${t('名字', 'Name')}</label><input id="merch-name" maxlength="60" required autocomplete="name" value="${html(co.name)}"></div>
+        <div class="field"><label for="merch-phone">${t('电话', 'Phone')}</label><input id="merch-phone" type="tel" required autocomplete="tel" placeholder="04xx xxx xxx" value="${html(co.phone)}"></div>
+        <div class="field"><label for="merch-email">${t('邮箱（接收订单确认）', 'Email (for your receipt)')}</label><input id="merch-email" type="email" required autocomplete="email" value="${html(co.email)}"></div>
         <button class="btn primary" type="submit">${t('前往付款', 'Continue to payment')}</button><p class="note" id="merch-status" role="status"></p></form>`
         : `<p class="note">${t('周边购买即将开放，敬请期待。', 'Merch checkout opens soon.')}</p>`}
       ${token ? '' : ''}</div>`;
@@ -84,16 +88,14 @@
   }
   function drawCart() {
     const c = document.getElementById('shop-cart'); if (!c) return;
-    const keep = {}; ['merch-name', 'merch-phone', 'merch-email'].forEach((id) => { const el = document.getElementById(id); if (el) keep[id] = el.value; });
     c.innerHTML = cartMarkup();
-    Object.entries(keep).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
   }
 
   async function checkout(form) {
     const st = document.getElementById('merch-status'), btn = form.querySelector('button[type=submit]');
     btn.disabled = true; st.textContent = t('正在打开付款页…', 'Opening checkout…');
     try {
-      const fulfilment = form.querySelector('input[name=fulfil]:checked').value;
+      const fulfilment = co.fulfil;
       const token = sessionStorage.getItem('lz_member_token');
       const r = await fetch('/api/merch?action=checkout', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify({ items: cart, fulfilment, pickupCity: document.getElementById('merch-city').value, name: document.getElementById('merch-name').value, phone: document.getElementById('merch-phone').value, email: document.getElementById('merch-email').value }) });
       const d = await r.json();
@@ -120,8 +122,10 @@
       if (rm) { cart.splice(Number(rm.dataset.remove), 1); saveCart(); drawCart(); }
     });
     document.addEventListener('change', (e) => {
-      if (e.target && e.target.name === 'fulfil') { const ship = e.target.value === 'shipping'; const f = document.getElementById('merch-city-field'); if (f) f.hidden = ship; const n = document.getElementById('merch-ship-note'); if (n) n.hidden = !ship; }
+      if (e.target && e.target.name === 'fulfil') { co.fulfil = e.target.value === 'shipping' ? 'shipping' : 'pickup'; drawCart(); }
+      if (e.target && e.target.id === 'merch-city') co.city = e.target.value;
     });
+    document.addEventListener('input', (e) => { const id = e.target && e.target.id; if (id === 'merch-name') co.name = e.target.value; if (id === 'merch-phone') co.phone = e.target.value; if (id === 'merch-email') co.email = e.target.value; });
     document.addEventListener('submit', (e) => { if (e.target && e.target.id === 'merch-checkout') { e.preventDefault(); checkout(e.target); } });
   }
 

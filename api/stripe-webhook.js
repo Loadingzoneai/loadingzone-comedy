@@ -150,7 +150,8 @@ module.exports = async function handler(req, res) {
       ...(["monthly", "annual"].includes(metadata.plan) ? { plan: metadata.plan } : {}),
       current_period_start: isoFromUnix(subscription.items?.data?.[0]?.current_period_start ?? subscription.current_period_start),
       current_period_end: isoFromUnix(subscription.items?.data?.[0]?.current_period_end ?? subscription.current_period_end),
-      cancel_at_period_end: Boolean(subscription.cancel_at_period_end),
+      // 新版 Stripe 会员中心取消时可能只设置 cancel_at（到期时间），不设置 cancel_at_period_end，两者都算“已关闭自动续费”
+      cancel_at_period_end: Boolean(subscription.cancel_at_period_end || subscription.cancel_at),
       member_since: isoFromUnix(subscription.start_date) || isoFromUnix(subscription.created)
     };
     const response = await fetch(supabaseUrl + "/rest/v1/members?user_id=eq." + encodeURIComponent(userId), {
