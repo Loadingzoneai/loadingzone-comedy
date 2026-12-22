@@ -26,7 +26,7 @@ function services(){const items=[
 let ebSeq=0;
 function posterUrl(value){return safeExternalUrl(value)||(/^show-\d{2}\.jpeg$/.test(value||'')?value:'')}
 // 演出卡片：标题（去掉重复的“候场喜剧”）→ 日期时间 → 地点 → 票价；整张卡片可点；18+ / 亲子友好标签
-function showTitle(v){const s=String(v||'').trim();const c=s.replace(/^\s*(候场喜剧|Loading\s*Zone(\s*Comedy)?)\s*[|｜·•:：\-–—]\s*/i,'').trim();return c||s}
+function showTitle(v){const s=String(v||'').trim();const c=s.replace(/^\s*(候场喜剧|Loading\s*Zone(\s*Comedy)?)(\s*[|｜·•:：\-–—]\s*|\s+)/i,'').trim();return c||s}
 function showTags(e){const tags=[];const tag=String(e.tag||'');const txt=String(e.title||'')+' '+String(e.description||'');if(tag==='18+'||(!tag&&/18\s*\+|R18|adults?\s+only|成人/i.test(txt)))tags.push(['adult','18+']);if(tag==='family'||(!tag&&/亲子|儿童|family|kids/i.test(txt)))tags.push(['family',t('亲子友好','Family friendly')]);return tags}
 function showPrice(e){if(e.isFree)return t('免费','Free');const p=String(e.priceFrom||'').trim();if(!p)return '';return t(p+' 起','From '+p)}
 function mapUrl(e){const q=[e.venue,e.address].filter(Boolean).join(' ');return q?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q):''}
