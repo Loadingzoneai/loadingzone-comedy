@@ -85,3 +85,5 @@ button.card-link{background:none;border:0;padding:0;font:inherit;cursor:pointer;
 .gallery-placeholder{height:100%;width:260px;display:grid;place-content:center;text-align:center;background:#111;color:var(--yellow);font-weight:900;letter-spacing:.12em}
 @media(max-width:900px){.gallery figure{height:340px}}
 @media(max-width:560px){.gallery figure{height:300px}.gallery-placeholder{width:200px}}
+[hidden]{display:none!important}
+@media(max-width:480px){footer{grid-template-columns:1fr}footer a,.copyright{overflow-wrap:anywhere}}
