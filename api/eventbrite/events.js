@@ -21,7 +21,7 @@ module.exports=async function(req,res){
   try{
     const events=[]; let page=1, continuation='', more=true;
     while(more && page<=20){
-      const query=new URLSearchParams({status:'live,started',order_by:'start_asc',expand:'venue,logo',only_public:'true'});
+      const query=new URLSearchParams({status:'live,started',order_by:'start_asc',expand:'venue,logo,ticket_availability',only_public:'true'});
       if(continuation) query.set('continuation',continuation); else query.set('page',String(page));
       const r=await fetch('https://www.eventbriteapi.com/v3/organizers/'+LOADING_ZONE_ORGANIZER_ID+'/events/?'+query,{headers:{Authorization:'Bearer '+key},signal:AbortSignal.timeout(12000)});
       if(!r.ok) throw Object.assign(new Error('Eventbrite unavailable'),{status:r.status});
@@ -30,7 +30,7 @@ module.exports=async function(req,res){
         if(String(e.organizer_id)!==LOADING_ZONE_ORGANIZER_ID) continue;
         if(e.listed!==true || !['live','started'].includes(e.status)) continue;
         if(e.end?.utc && Date.parse(e.end.utc)<Date.now()) continue;
-        events.push({id:'eb-'+e.id,externalId:e.id,title:e.name?.text||'',description:e.summary||'',start:e.start?.utc,timeZone:e.start?.timezone,image:e.logo?.original?.url||e.logo?.url||'',ticketUrl:e.url,venue:e.venue?.name||'',address:e.venue?.address?.localized_address_display||'',city:city(e.venue?.address),source:'eventbrite',published:true});
+        events.push({id:'eb-'+e.id,externalId:e.id,title:e.name?.text||'',description:e.summary||'',start:e.start?.utc,timeZone:e.start?.timezone,image:e.logo?.original?.url||e.logo?.url||'',ticketUrl:e.url,venue:e.venue?.name||'',address:e.venue?.address?.localized_address_display||'',city:city(e.venue?.address),isFree:e.is_free===true,priceFrom:e.is_free?'':String(e.ticket_availability?.minimum_ticket_price?.display||''),source:'eventbrite',published:true});
       }
       more=!!data.pagination?.has_more_items; continuation=data.pagination?.continuation||''; page++;
     }
