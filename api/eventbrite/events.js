@@ -13,6 +13,8 @@ function city(address){
   if(region==='QLD'||name.includes('brisbane'))return 'brisbane';
   return address?.city?'other':'';
 }
+// 最低票价：Eventbrite 给 “74.37 AUD”，网站显示 “A$74.37”（整数去掉 .00）
+function audPrice(p){const v=Number(p?.major_value??(p?.value!=null?p.value/100:NaN));if(!Number.isFinite(v)||v<=0)return '';const n=Number.isInteger(v)?String(v):v.toFixed(2);return (p?.currency&&p.currency!=='AUD'?p.currency+' ':'A$')+n}
 module.exports=async function(req,res){
   if(req.method!=='GET') return send(res,405,{error:'Method not allowed'});
   const key=token();
@@ -30,7 +32,7 @@ module.exports=async function(req,res){
         if(String(e.organizer_id)!==LOADING_ZONE_ORGANIZER_ID) continue;
         if(e.listed!==true || !['live','started'].includes(e.status)) continue;
         if(e.end?.utc && Date.parse(e.end.utc)<Date.now()) continue;
-        events.push({id:'eb-'+e.id,externalId:e.id,title:e.name?.text||'',description:e.summary||'',start:e.start?.utc,timeZone:e.start?.timezone,image:e.logo?.original?.url||e.logo?.url||'',ticketUrl:e.url,venue:e.venue?.name||'',address:e.venue?.address?.localized_address_display||'',city:city(e.venue?.address),isFree:e.is_free===true,priceFrom:e.is_free?'':String(e.ticket_availability?.minimum_ticket_price?.display||''),source:'eventbrite',published:true});
+        events.push({id:'eb-'+e.id,externalId:e.id,title:e.name?.text||'',description:e.summary||'',start:e.start?.utc,timeZone:e.start?.timezone,image:e.logo?.original?.url||e.logo?.url||'',ticketUrl:e.url,venue:e.venue?.name||'',address:e.venue?.address?.localized_address_display||'',city:city(e.venue?.address),isFree:e.is_free===true,priceFrom:e.is_free?'':audPrice(e.ticket_availability?.minimum_ticket_price),source:'eventbrite',published:true});
       }
       more=!!data.pagination?.has_more_items; continuation=data.pagination?.continuation||''; page++;
     }
