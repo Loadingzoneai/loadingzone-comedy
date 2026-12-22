@@ -8,6 +8,8 @@
   let cart = [];
   // 结算表单的选择（取货方式、城市、联系方式）单独保存：切换语言或重画购物车时不会丢
   const co = { fulfil: 'pickup', city: '', name: '', phone: '', email: '' };
+  try { Object.assign(co, JSON.parse(sessionStorage.getItem('lz_checkout') || '{}')); } catch {}
+  const saveCo = () => { try { sessionStorage.setItem('lz_checkout', JSON.stringify(co)); } catch {} };
   try { cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]') || []; } catch { cart = []; }
   const saveCart = () => { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {} };
   const route = () => (location.hash.slice(1).split('?')[0] || 'home');
@@ -122,10 +124,10 @@
       if (rm) { cart.splice(Number(rm.dataset.remove), 1); saveCart(); drawCart(); }
     });
     document.addEventListener('change', (e) => {
-      if (e.target && e.target.name === 'fulfil') { co.fulfil = e.target.value === 'shipping' ? 'shipping' : 'pickup'; drawCart(); }
-      if (e.target && e.target.id === 'merch-city') co.city = e.target.value;
+      if (e.target && e.target.name === 'fulfil') { co.fulfil = e.target.value === 'shipping' ? 'shipping' : 'pickup'; saveCo(); drawCart(); }
+      if (e.target && e.target.id === 'merch-city') { co.city = e.target.value; saveCo(); }
     });
-    document.addEventListener('input', (e) => { const id = e.target && e.target.id; if (id === 'merch-name') co.name = e.target.value; if (id === 'merch-phone') co.phone = e.target.value; if (id === 'merch-email') co.email = e.target.value; });
+    document.addEventListener('input', (e) => { const id = e.target && e.target.id; if (id === 'merch-name') co.name = e.target.value; if (id === 'merch-phone') co.phone = e.target.value; if (id === 'merch-email') co.email = e.target.value; if (/^merch-(name|phone|email)$/.test(id)) saveCo(); });
     document.addEventListener('submit', (e) => { if (e.target && e.target.id === 'merch-checkout') { e.preventDefault(); checkout(e.target); } });
   }
 

@@ -9,10 +9,10 @@
     // 会员登录页：加一个“内部测试账号”登录框
     const baseLogin = login;
     login = function () {
-      const box = `<div class="tester-box"><h3>内部测试账号</h3><p class="note">给候场演员和工作人员测试用：填你的名字和测试口令，直接登录，不用收验证码。每个名字是一个独立的测试账号，付款只能用测试卡。</p>
-        <form id="tester-login"><div class="field"><label for="tester-name">你的名字</label><input id="tester-name" maxlength="30" required value="${html(getName())}"></div>
-        <div class="field"><label for="tester-code">测试口令</label><input id="tester-code" required autocomplete="off"></div>
-        <button class="btn primary" type="submit">用测试账号登录</button><p class="note" id="tester-status" role="status"></p></form></div>`;
+      const box = `<div class="tester-box"><h3>${t('内部测试账号','Internal test account')}</h3><p class="note">${t('给候场演员和工作人员测试用：填你的名字和测试口令，直接登录，不用收验证码。每个名字是一个独立的测试账号，付款只能用测试卡。','For Loading Zone performers and staff: enter your name and the test passcode to sign in without a code. Each name is its own test account; payments use test cards only.')}</p>
+        <form id="tester-login"><div class="field"><label for="tester-name">${t('你的名字','Your name')}</label><input id="tester-name" maxlength="30" required value="${html(getName())}"></div>
+        <div class="field"><label for="tester-code">${t('测试口令','Test passcode')}</label><input id="tester-code" required autocomplete="off"></div>
+        <button class="btn primary" type="submit">${t('用测试账号登录','Sign in with test account')}</button><p class="note" id="tester-status" role="status"></p></form></div>`;
       if (sessionStorage.getItem('lz_member_token')) return baseLogin();
       return baseLogin().replace('<div id="member-login">', box + '<div id="member-login">');
     };
@@ -22,19 +22,20 @@
       if (document.getElementById('fb-panel')) return;
       const el = document.createElement('div');
       el.id = 'fb-panel'; el.className = 'fb-panel';
-      el.innerHTML = `<form id="fb-form"><div class="fb-head"><strong>提建议 / 报问题</strong><button type="button" class="fb-close" aria-label="关闭">×</button></div>
-        <p class="note">当前页面：${html(location.hash || '#home')}。哪里不好用、看不懂、显示不对，都可以写。</p>
-        <label>你的名字<input id="fb-name" maxlength="30" value="${html(getName())}"></label>
-        <label>建议内容<textarea id="fb-msg" rows="5" maxlength="2000" required placeholder="例如：手机上会员页的价格看不清"></textarea></label>
-        <button class="btn primary" type="submit">发送</button><p class="note" id="fb-status" role="status"></p></form>`;
+      el.innerHTML = `<form id="fb-form"><div class="fb-head"><strong>${t('提建议 / 报问题','Feedback / report a problem')}</strong><button type="button" class="fb-close" aria-label="${t('关闭','Close')}">×</button></div>
+        <p class="note">${t('当前页面：','Current page: ')}${html(location.hash || '#home')}${t('。哪里不好用、看不懂、显示不对，都可以写。','. Tell us anything that is confusing, broken or looks wrong.')}</p>
+        <label>${t('你的名字','Your name')}<input id="fb-name" maxlength="30" value="${html(getName())}"></label>
+        <label>${t('建议内容','Your feedback')}<textarea id="fb-msg" rows="5" maxlength="2000" required placeholder="${t('例如：手机上会员页的价格看不清','e.g. the price on the membership page is hard to read on my phone')}"></textarea></label>
+        <button class="btn primary" type="submit">${t('发送','Send')}</button><p class="note" id="fb-status" role="status"></p></form>`;
       document.body.appendChild(el);
       el.querySelector('.fb-close').onclick = () => el.remove();
       document.getElementById('fb-msg').focus();
     }
     function addFeedbackButton() {
-      if (document.getElementById('fb-open') || !document.body) return;
+      const old = document.getElementById('fb-open'); if (old) { old.textContent = '💬 ' + t('提建议', 'Feedback'); return; }
+      if (!document.body) return;
       const b = document.createElement('button');
-      b.id = 'fb-open'; b.type = 'button'; b.className = 'fb-open'; b.textContent = '💬 提建议';
+      b.id = 'fb-open'; b.type = 'button'; b.className = 'fb-open'; b.textContent = '💬 ' + t('提建议', 'Feedback');
       b.onclick = openFeedback;
       document.body.appendChild(b);
     }
@@ -44,7 +45,7 @@
         if (e.target && e.target.id === 'tester-login') {
           e.preventDefault();
           const st = document.getElementById('tester-status'), btn = e.target.querySelector('button');
-          btn.disabled = true; st.textContent = '正在登录…';
+          btn.disabled = true; st.textContent = t('正在登录…', 'Signing in…');
           try {
             const name = document.getElementById('tester-name').value.trim();
             const r = await fetch('/api/member-profile?action=test-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, code: document.getElementById('tester-code').value }) });
@@ -58,19 +59,20 @@
         if (e.target && e.target.id === 'fb-form') {
           e.preventDefault();
           const st = document.getElementById('fb-status'), btn = e.target.querySelector('button[type=submit]');
-          btn.disabled = true; st.textContent = '正在发送…';
+          btn.disabled = true; st.textContent = t('正在发送…', 'Sending…');
           try {
             const name = document.getElementById('fb-name').value.trim();
             if (name) setName(name);
             const r = await fetch('/api/member-profile?action=feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, page: location.hash || '#home', message: document.getElementById('fb-msg').value }) });
             const d = await r.json();
             if (!r.ok) throw new Error(d.error || '发送失败。');
-            e.target.innerHTML = '<div class="fb-head"><strong>收到，谢谢！</strong><button type="button" class="fb-close" aria-label="关闭">×</button></div><p>你的建议已经发给候场团队。还有别的想法可以再点“提建议”。</p>';
+            e.target.innerHTML = `<div class="fb-head"><strong>${t('收到，谢谢！','Thanks, got it!')}</strong><button type="button" class="fb-close" aria-label="${t('关闭','Close')}">×</button></div><p>${t('你的建议已经发给候场团队。还有别的想法可以再点“提建议”。','Your feedback has been sent to the Loading Zone team. Tap Feedback again any time.')}</p>`;
             e.target.querySelector('.fb-close').onclick = () => document.getElementById('fb-panel').remove();
           } catch (err) { st.textContent = err.message; btn.disabled = false; }
         }
       });
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addFeedbackButton); else addFeedbackButton();
+      const baseWireT = wire; wire = function () { baseWireT(); addFeedbackButton(); };
     }
   }
 

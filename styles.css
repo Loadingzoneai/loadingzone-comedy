@@ -118,3 +118,7 @@ button.card-link{background:none;border:0;padding:0;font:inherit;cursor:pointer;
 .fb-panel{position:fixed;left:16px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:9999;width:min(360px,calc(100vw - 32px));background:#fff;color:#111;border-radius:18px;padding:16px;box-shadow:0 16px 48px rgba(0,0,0,.35)}
 .fb-panel label{display:grid;gap:4px;font-size:13px;font-weight:700;margin:8px 0}.fb-panel input,.fb-panel textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font:inherit}
 .fb-head{display:flex;justify-content:space-between;align-items:center}.fb-close{background:none;border:0;font-size:22px;cursor:pointer;color:#777}
+/* hidden 属性永远生效（.field 等的 display 不会把它顶掉） */
+[hidden]{display:none!important}
+/* 320px 窄屏：页尾改成单列，长邮箱换行 */
+@media(max-width:480px){footer{grid-template-columns:1fr}footer a,.copyright{overflow-wrap:anywhere}}
