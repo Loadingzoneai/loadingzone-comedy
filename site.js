@@ -139,4 +139,4 @@ try{history.scrollRestoration='manual'}catch{}
 let lastRouteForScroll=(location.hash.slice(1).split('?')[0]||'home');
 window.addEventListener('hashchange',()=>{const r=(location.hash.slice(1).split('?')[0]||'home');if(r!==lastRouteForScroll&&r!=='benefits')setTimeout(()=>window.scrollTo(0,0),0);lastRouteForScroll=r});
 // 已经在这个页面时再点同一个菜单，也回到顶部
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const r=(a.getAttribute('href').slice(1).split('?')[0]||'home');if(r===(location.hash.slice(1).split('?')[0]||'home')&&r!=='benefits'){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'})}});
+if(typeof document.addEventListener==='function')document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const r=(a.getAttribute('href').slice(1).split('?')[0]||'home');if(r===(location.hash.slice(1).split('?')[0]||'home')&&r!=='benefits'){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'})}});
