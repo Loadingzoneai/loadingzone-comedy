@@ -123,7 +123,6 @@ button.card-link{background:none;border:0;padding:0;font:inherit;cursor:pointer;
 /* 320px 窄屏：页尾改成单列，长邮箱换行 */
 @media(max-width:480px){footer{grid-template-columns:1fr}footer a,.copyright{overflow-wrap:anywhere}}
 /* 2026-12 演员内测建议：跟随手机字号、演出卡片、会员价格、商务合作按钮 */
-@supports (font:-apple-system-body){html{font:-apple-system-body}}
 .member-pill{display:inline-flex;align-items:center;gap:6px}
 .show-card.is-link{position:relative;cursor:pointer;transition:transform .15s,box-shadow .15s}
 .show-card.is-link:hover{transform:translateY(-2px);box-shadow:0 20px 44px rgba(0,0,0,.12)}
@@ -192,3 +191,7 @@ button.card-link{background:none;border:0;padding:0;font:inherit;cursor:pointer;
 @media(max-width:760px){.about-story{grid-template-columns:1fr;gap:20px}}
 /* 正式官网暂时隐藏会员相关入口 */
 html.no-membership a[href="#membership"],html.no-membership a[href="#benefits"],html.no-membership a[href="#login"]{display:none!important}
+
+/* 手机端：字号固定（不跟随系统大字），菜单每项一行、放不下时左右滑动 */
+html{font-size:16px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media(max-width:900px){.nav nav{justify-content:flex-start;gap:18px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.nav nav::-webkit-scrollbar{display:none}.nav nav a{white-space:nowrap;flex:0 0 auto}}
