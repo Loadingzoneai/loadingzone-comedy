@@ -190,3 +190,5 @@ button.card-link{background:none;border:0;padding:0;font:inherit;cursor:pointer;
 @media(max-width:760px){.about-intro{grid-template-columns:1fr;gap:20px}.about-stats>div{grid-template-columns:repeat(2,1fr)}.about-what{grid-template-columns:1fr}}
 .about-story{display:grid;grid-template-columns:1fr 1.1fr;gap:32px;align-items:start}
 @media(max-width:760px){.about-story{grid-template-columns:1fr;gap:20px}}
+/* 正式官网暂时隐藏会员相关入口 */
+html.no-membership a[href="#membership"],html.no-membership a[href="#benefits"],html.no-membership a[href="#login"]{display:none!important}

@@ -141,3 +141,17 @@ try{adminReturnButton()}catch{}
 
 // 会员登录：切换邮箱 / 手机验证码
 if(typeof document.addEventListener==='function')document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-login-mode]');if(!b)return;loginMode=b.dataset.loginMode==='phone'?'phone':'email';try{localStorage.setItem('lz_login_mode',loginMode)}catch{}sessionStorage.removeItem('lz_member_pending');render()});
+// ===== 会员板块开关：正式官网先隐藏会员、会员福利、会员登录，预览站照常显示 =====
+// 以后要在官网打开会员板块：在 Vercel 正式环境加 MEMBERSHIP_VISIBLE=on 即可（/api/site-content 返回 membershipVisible）
+let membershipVisible=!/^(www\.)?loadingzonecomedy\.(au|com)$/.test(location.hostname);
+function applyMembershipVisibility(){
+  try{document.documentElement.classList.toggle('no-membership',!membershipVisible)}catch{}
+  if(membershipVisible)return;
+  const route=(location.hash.slice(1).split('?')[0]||'home');
+  if(['membership','benefits','login'].includes(route)){location.replace('#home');return}
+  document.querySelectorAll('#app section').forEach(sec=>{const eb=sec.querySelector('.eyebrow');if(eb&&/^(MEMBERSHIP|MEMBER BENEFITS|MEMBER AREA)$/.test(eb.textContent.trim()))sec.remove()});
+}
+const wireBeforeMembership=wire;
+wire=function(){wireBeforeMembership();applyMembershipVisibility()};
+try{applyMembershipVisibility()}catch{}
+fetch('/api/site-content').then(r=>r.json()).then(d=>{if(typeof d.membershipVisible==='boolean'&&d.membershipVisible!==membershipVisible){membershipVisible=d.membershipVisible;render()}}).catch(()=>{});
