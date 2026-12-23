@@ -162,3 +162,17 @@ let lastRouteForScroll=(location.hash.slice(1).split('?')[0]||'home');
 window.addEventListener('hashchange',()=>{const r=(location.hash.slice(1).split('?')[0]||'home');if(r!==lastRouteForScroll&&r!=='benefits')setTimeout(()=>window.scrollTo(0,0),0);lastRouteForScroll=r});
 // 已经在这个页面时再点同一个菜单，也回到顶部
 if(typeof document.addEventListener==='function')document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const r=(a.getAttribute('href').slice(1).split('?')[0]||'home');if(r===(location.hash.slice(1).split('?')[0]||'home')&&r!=='benefits'){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'})}});
+
+// ===== 周边开关：正式官网先隐藏周边，预览站照常显示；以后在 Vercel 正式环境加 MERCH_VISIBLE=on 即可打开 =====
+let merchVisible=!/^(www\.)?loadingzonecomedy\.(au|com)$/.test(location.hostname);
+function applyMerchVisibility(){
+  try{document.documentElement.classList.toggle('no-merch',!merchVisible)}catch{}
+  if(merchVisible)return;
+  const route=(location.hash.slice(1).split('?')[0]||'home');
+  if(route==='shop'){location.replace('#home');return}
+  document.querySelectorAll('#app section').forEach(sec=>{const eb=sec.querySelector('.eyebrow');if(eb&&eb.textContent.trim()==='MERCH')sec.remove()});
+}
+const wireBeforeMerch=wire;
+wire=function(){wireBeforeMerch();applyMerchVisibility()};
+try{applyMerchVisibility()}catch{}
+if(typeof fetch==='function')fetch('/api/site-content').then(r=>r.json()).then(d=>{if(typeof d.merchVisible==='boolean'&&d.merchVisible!==merchVisible){merchVisible=d.merchVisible;render()}}).catch(()=>{});

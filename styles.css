@@ -195,3 +195,4 @@ html.no-membership a[href="#membership"],html.no-membership a[href="#benefits"],
 /* 手机端：字号固定（不跟随系统大字），菜单每项一行、放不下时左右滑动 */
 html{font-size:16px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(max-width:900px){.nav nav{justify-content:flex-start;gap:18px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.nav nav::-webkit-scrollbar{display:none}.nav nav a{white-space:nowrap;flex:0 0 auto}}
+html.no-merch a[href="#shop"]{display:none!important}
