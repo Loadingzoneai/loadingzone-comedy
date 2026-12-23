@@ -133,3 +133,10 @@ const wireBeforeMembership=wire;
 wire=function(){wireBeforeMembership();applyMembershipVisibility()};
 try{applyMembershipVisibility()}catch{}
 fetch('/api/site-content').then(r=>r.json()).then(d=>{if(typeof d.membershipVisible==='boolean'&&d.membershipVisible!==membershipVisible){membershipVisible=d.membershipVisible;render()}}).catch(()=>{});
+
+// ===== 切换菜单时回到页面顶部 =====
+try{history.scrollRestoration='manual'}catch{}
+let lastRouteForScroll=(location.hash.slice(1).split('?')[0]||'home');
+window.addEventListener('hashchange',()=>{const r=(location.hash.slice(1).split('?')[0]||'home');if(r!==lastRouteForScroll&&r!=='benefits')setTimeout(()=>window.scrollTo(0,0),0);lastRouteForScroll=r});
+// 已经在这个页面时再点同一个菜单，也回到顶部
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const r=(a.getAttribute('href').slice(1).split('?')[0]||'home');if(r===(location.hash.slice(1).split('?')[0]||'home')&&r!=='benefits'){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'})}});
