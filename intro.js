@@ -124,6 +124,14 @@
     layoutPhoto();
   }
   addEventListener('resize', () => { if (mode !== 'off') resize(); });
+  // 从手机桌面图标打开时，页面刚启动的一瞬间尺寸还没稳定，量到的画布尺寸不对会把图拉伸；
+  // 尺寸一有变化就重新量一次
+  const reMeasure = () => { if (mode !== 'off') resize(); };
+  try { if (typeof ResizeObserver === 'function') new ResizeObserver(reMeasure).observe(canvas); } catch {}
+  addEventListener('load', reMeasure);
+  addEventListener('pageshow', reMeasure);
+  addEventListener('orientationchange', () => setTimeout(reMeasure, 300));
+  try { window.visualViewport && visualViewport.addEventListener('resize', reMeasure); } catch {}
 
   /* ---------- 光晕贴图 ---------- */
   function sprite(r, g, b) {
@@ -743,6 +751,7 @@
   function frame(now) {
     raf = 0;
     if (mode === 'off') return;
+    if (Math.abs(canvas.clientWidth - W) > 1 || Math.abs(canvas.clientHeight - H) > 1) resize();
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     state.time += dt;
