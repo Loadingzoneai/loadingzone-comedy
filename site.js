@@ -118,3 +118,18 @@ async function shrinkImage(file){const okType=['image/jpeg','image/png','image/w
 function adminReturnButton(){const route=(location.hash.slice(1).split('?')[0]||'home');let b=document.getElementById('admin-return');const show=!!sessionStorage.getItem('lz_admin_access_token')&&route!=='admin';if(!show){if(b)b.remove();return}if(!b){b=document.createElement('a');b.id='admin-return';b.className='admin-return';b.href='#admin';b.textContent='← 返回后台';document.body.appendChild(b)}}
 window.addEventListener('hashchange',adminReturnButton);
 try{adminReturnButton()}catch{}
+
+// ===== 会员板块开关：正式官网先隐藏会员、会员福利、会员登录，预览站照常显示 =====
+// 以后要在官网打开会员板块：在 Vercel 正式环境加 MEMBERSHIP_VISIBLE=on 即可（/api/site-content 返回 membershipVisible）
+let membershipVisible=!/^(www\.)?loadingzonecomedy\.(au|com)$/.test(location.hostname);
+function applyMembershipVisibility(){
+  try{document.documentElement.classList.toggle('no-membership',!membershipVisible)}catch{}
+  if(membershipVisible)return;
+  const route=(location.hash.slice(1).split('?')[0]||'home');
+  if(['membership','benefits','login'].includes(route)){location.replace('#home');return}
+  document.querySelectorAll('#app section').forEach(sec=>{const eb=sec.querySelector('.eyebrow');if(eb&&/^(MEMBERSHIP|MEMBER BENEFITS|MEMBER AREA)$/.test(eb.textContent.trim()))sec.remove()});
+}
+const wireBeforeMembership=wire;
+wire=function(){wireBeforeMembership();applyMembershipVisibility()};
+try{applyMembershipVisibility()}catch{}
+fetch('/api/site-content').then(r=>r.json()).then(d=>{if(typeof d.membershipVisible==='boolean'&&d.membershipVisible!==membershipVisible){membershipVisible=d.membershipVisible;render()}}).catch(()=>{});
