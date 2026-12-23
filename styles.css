@@ -188,3 +188,5 @@ button.card-link{background:none;border:0;padding:0;font:inherit;cursor:pointer;
 .about-cta{margin-top:26px}
 .about-company{margin-top:18px}
 @media(max-width:760px){.about-intro{grid-template-columns:1fr;gap:20px}.about-stats>div{grid-template-columns:repeat(2,1fr)}.about-what{grid-template-columns:1fr}}
+.about-story{display:grid;grid-template-columns:1fr 1.1fr;gap:32px;align-items:start}
+@media(max-width:760px){.about-story{grid-template-columns:1fr;gap:20px}}
