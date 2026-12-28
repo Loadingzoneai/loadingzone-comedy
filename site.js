@@ -86,9 +86,9 @@ function exportMemberCsv(){const rows=filteredMembers();const cell=v=>{const s=S
 let checkoutPolls=0;
 function pollAfterCheckout(){if(checkoutPolls>=10||!sessionStorage.getItem('lz_member_token'))return;checkoutPolls++;setTimeout(async()=>{await loadMember();if(!document.querySelector('.verified-card'))pollAfterCheckout();else memberMessage(t('会员已开通，欢迎加入候场！','Membership active. Welcome to Loading Zone!'))},3000)}
 const initialWire=wire;
-wire=function(){initialWire();document.documentElement.lang=lang==='en'?'en':'zh-CN';const langButton=document.getElementById('langBtn');if(langButton)langButton.textContent=lang==='en'?'中文':'EN';document.getElementById('member-send-form')?.addEventListener('submit',sendMemberCode);document.getElementById('member-verify-form')?.addEventListener('submit',verifyMemberCode);if(document.getElementById('member-dashboard'))loadMember();const load=document.getElementById('load-members');if(load)load.onclick=loadMemberRecords;const query=(location.hash.split('?')[1]||'');if(query.includes('checkout=success')){memberMessage(t('付款成功，正在确认会员状态…','Payment received. Confirming your membership…'));checkoutPolls=0;pollAfterCheckout()}};
-render=function(){const route=(location.hash.slice(1).split('?')[0]||'home');const pages={home,shows,gallery:galleryPage,membership,benefits,services,login,admin,...(window.extraPages||{})};document.getElementById('app').innerHTML=(pages[route]||home)();wire();if(route==='home')applyPublishedHome()};
-async function loadPublicContent(redraw=true){await Promise.all([fetch('/api/site-content').then(async r=>{if(r.ok){publishedContent=await r.json();if(typeof publishedContent.membershipOpen==='boolean')membershipOpen=publishedContent.membershipOpen;if(typeof publishedContent.phoneLogin==='boolean'){const was=phoneLogin;phoneLogin=publishedContent.phoneLogin;if(was!==phoneLogin&&location.hash.startsWith('#login')&&!sessionStorage.getItem('lz_member_token'))render()}contentWarning=''}else contentWarning='网站内容暂时无法加载。'}).catch(()=>{contentWarning='网站内容暂时无法加载。'}),fetch('/api/eventbrite/events').then(async r=>{const d=await r.json();upcomingEvents=r.ok&&Array.isArray(d.events)?d.events:[];eventWarning=r.ok?'':t('自动同步的演出暂时无法加载。','Synced events are temporarily unavailable.')}).catch(()=>{eventWarning=t('自动同步的演出暂时无法加载。','Synced events are temporarily unavailable.')})]);if(redraw&&!['admin','login'].includes(location.hash.slice(1).split('?')[0]))render()}
+wire=function(){initialWire();document.documentElement.lang=lang==='en'?'en':'zh-CN';const langButton=document.getElementById('langBtn');if(langButton)langButton.textContent=lang==='en'?'中文':'EN';document.getElementById('member-send-form')?.addEventListener('submit',sendMemberCode);document.getElementById('member-verify-form')?.addEventListener('submit',verifyMemberCode);if(document.getElementById('member-dashboard'))loadMember();const load=document.getElementById('load-members');if(load)load.onclick=loadMemberRecords;const query=lzQuery().toString();if(query.includes('checkout=success')){memberMessage(t('付款成功，正在确认会员状态…','Payment received. Confirming your membership…'));checkoutPolls=0;pollAfterCheckout()}};
+render=function(){const route=lzRoute();const pages={home,shows,gallery:galleryPage,membership,benefits,services,login,admin,...(window.extraPages||{})};document.getElementById('app').innerHTML=(pages[route]||home)();wire();if(route==='home')applyPublishedHome()};
+async function loadPublicContent(redraw=true){await Promise.all([fetch('/api/site-content').then(async r=>{if(r.ok){publishedContent=await r.json();if(typeof publishedContent.membershipOpen==='boolean')membershipOpen=publishedContent.membershipOpen;if(typeof publishedContent.phoneLogin==='boolean'){const was=phoneLogin;phoneLogin=publishedContent.phoneLogin;if(was!==phoneLogin&&lzRoute()==='login'&&!sessionStorage.getItem('lz_member_token'))render()}contentWarning=''}else contentWarning='网站内容暂时无法加载。'}).catch(()=>{contentWarning='网站内容暂时无法加载。'}),fetch('/api/eventbrite/events').then(async r=>{const d=await r.json();upcomingEvents=r.ok&&Array.isArray(d.events)?d.events:[];eventWarning=r.ok?'':t('自动同步的演出暂时无法加载。','Synced events are temporarily unavailable.')}).catch(()=>{eventWarning=t('自动同步的演出暂时无法加载。','Synced events are temporarily unavailable.')})]);if(redraw&&!['admin','login'].includes(lzRoute()))render()}
 window.addEventListener('hashchange',render);
 render();loadPublicContent();
 async function openBillingPortal(){const button=document.getElementById('member-billing');if(button)button.disabled=true;try{const r=await fetch('/api/billing-portal',{method:'POST',headers:{Authorization:'Bearer '+sessionStorage.getItem('lz_member_token')}});const data=await r.json();if(!r.ok)throw new Error(data.error||'订阅管理暂不可用。');const url=new URL(data.url);if(url.origin!=='https://billing.stripe.com')throw new Error('订阅管理地址无效。');location.assign(url.href)}catch(e){memberMessage(e.message)}finally{if(button)button.disabled=false}}
@@ -135,7 +135,7 @@ cmsRequest=async function(method,body){await ensureAdminToken();const go=()=>{co
 // 把任意图片（包括 iPhone 照片、超大图）压缩成适合网页的大小，最长边 2400 像素
 async function shrinkImage(file){const okType=['image/jpeg','image/png','image/webp','image/gif'];if(!(file.type||'').startsWith('image/')&&!/\.(heic|heif|jpe?g|png|webp|gif)$/i.test(file.name||''))throw new Error('请选择图片文件（JPG、PNG、WEBP、HEIC 等）。');const toB64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(new Error('读取图片失败，请重试。'));r.readAsDataURL(blob)});if(file.type==='image/gif'){if(file.size>2.5*1024*1024)throw new Error('GIF 动图不能超过 2.5 MB。');return {mime_type:file.type,base64:await toB64(file)}}const url=URL.createObjectURL(file);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('这张图片无法读取，请先另存为 JPG 或 PNG 再上传。'));i.src=url});const w=img.naturalWidth,h=img.naturalHeight,max=2400;if(okType.includes(file.type)&&file.size<=1.5*1024*1024&&Math.max(w,h)<=max)return {mime_type:file.type,base64:await toB64(file)};const k=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const g=c.getContext('2d');g.fillStyle='#111111';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);let q=0.86,blob=null;do{blob=await new Promise(res=>c.toBlob(res,'image/jpeg',q));q-=0.12}while(blob&&blob.size>2.5*1024*1024&&q>0.4);if(!blob)throw new Error('图片处理失败，请换一张图片。');return {mime_type:'image/jpeg',base64:await toB64(blob)}}finally{URL.revokeObjectURL(url)}}
 // 管理员在后台登录后去看网站其他页面时，右下角显示“返回后台”
-function adminReturnButton(){const route=(location.hash.slice(1).split('?')[0]||'home');let b=document.getElementById('admin-return');const show=!!sessionStorage.getItem('lz_admin_access_token')&&route!=='admin';if(!show){if(b)b.remove();return}if(!b){b=document.createElement('a');b.id='admin-return';b.className='admin-return';b.href='#admin';b.textContent='← 返回后台';document.body.appendChild(b)}}
+function adminReturnButton(){const route=lzRoute();let b=document.getElementById('admin-return');const show=!!sessionStorage.getItem('lz_admin_access_token')&&route!=='admin';if(!show){if(b)b.remove();return}if(!b){b=document.createElement('a');b.id='admin-return';b.className='admin-return';b.href='#admin';b.textContent='← 返回后台';document.body.appendChild(b)}}
 window.addEventListener('hashchange',adminReturnButton);
 try{adminReturnButton()}catch{}
 
@@ -147,8 +147,8 @@ let membershipVisible=!/^(www\.)?loadingzonecomedy\.(au|com)$/.test(location.hos
 function applyMembershipVisibility(){
   try{document.documentElement.classList.toggle('no-membership',!membershipVisible)}catch{}
   if(membershipVisible)return;
-  const route=(location.hash.slice(1).split('?')[0]||'home');
-  if(['membership','benefits','login'].includes(route)){location.replace('#home');return}
+  const route=lzRoute();
+  if(['membership','benefits','login'].includes(route)){lzGo('home',{replace:true});return}
   document.querySelectorAll('#app section').forEach(sec=>{const eb=sec.querySelector('.eyebrow');if(eb&&/^(MEMBERSHIP|MEMBER BENEFITS|MEMBER AREA)$/.test(eb.textContent.trim()))sec.remove()});
 }
 const wireBeforeMembership=wire;
@@ -158,18 +158,16 @@ fetch('/api/site-content').then(r=>r.json()).then(d=>{if(typeof d.membershipVisi
 
 // ===== 切换菜单时回到页面顶部 =====
 try{history.scrollRestoration='manual'}catch{}
-let lastRouteForScroll=(location.hash.slice(1).split('?')[0]||'home');
-window.addEventListener('hashchange',()=>{const r=(location.hash.slice(1).split('?')[0]||'home');if(r!==lastRouteForScroll&&r!=='benefits')setTimeout(()=>window.scrollTo(0,0),0);lastRouteForScroll=r});
-// 已经在这个页面时再点同一个菜单，也回到顶部
-if(typeof document.addEventListener==='function')document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const r=(a.getAttribute('href').slice(1).split('?')[0]||'home');if(r===(location.hash.slice(1).split('?')[0]||'home')&&r!=='benefits'){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'})}});
+let lastRouteForScroll=lzRoute();
+window.addEventListener('hashchange',()=>{const r=lzRoute();if(r!==lastRouteForScroll&&r!=='benefits')setTimeout(()=>window.scrollTo(0,0),0);lastRouteForScroll=r});
 
 // ===== 周边开关：正式官网先隐藏周边，预览站照常显示；以后在 Vercel 正式环境加 MERCH_VISIBLE=on 即可打开 =====
 let merchVisible=!/^(www\.)?loadingzonecomedy\.(au|com)$/.test(location.hostname);
 function applyMerchVisibility(){
   try{document.documentElement.classList.toggle('no-merch',!merchVisible)}catch{}
   if(merchVisible)return;
-  const route=(location.hash.slice(1).split('?')[0]||'home');
-  if(route==='shop'){location.replace('#home');return}
+  const route=lzRoute();
+  if(route==='shop'){lzGo('home',{replace:true});return}
   document.querySelectorAll('#app section').forEach(sec=>{const eb=sec.querySelector('.eyebrow');if(eb&&eb.textContent.trim()==='MERCH')sec.remove()});
 }
 const wireBeforeMerch=wire;
@@ -179,3 +177,26 @@ if(typeof fetch==='function')fetch('/api/site-content').then(r=>r.json()).then(d
 
 // ===== Eventbrite 演出在网站上显示的名称（后台“会员免费活动”表里设置；只改网站，Eventbrite 保持原样） =====
 showMarkup=(function(base){return function(items){const tt=(publishedContent.memberFree&&publishedContent.memberFree.titles)||{};return base((items||[]).map(e=>tt[e.id]?{...e,title:tt[e.id]}:e))}})(showMarkup);
+
+// ===== Google 演出标记：首页和“近期演出”页加上每场演出的结构化信息（日期、场地、票价、购票链接），搜索结果里有机会直接显示 =====
+const LZ_PLACE={'Australia/Melbourne':['Melbourne','VIC','AU'],'Australia/Sydney':['Sydney','NSW','AU'],'Australia/Brisbane':['Brisbane','QLD','AU'],'Australia/Adelaide':['Adelaide','SA','AU'],'Australia/Perth':['Perth','WA','AU'],'Pacific/Auckland':['Auckland','AUK','NZ']};
+function lzEventsLd(){
+  const tt=(publishedContent.memberFree&&publishedContent.memberFree.titles)||{};
+  const now=Date.now();
+  const manual=(publishedContent.shows?.items||[]).filter(e=>e.start&&Date.parse(e.start)>=now);
+  const list=[...upcomingEvents.filter(e=>e.start&&Date.parse(e.start)>=now),...manual].slice(0,50);
+  return list.map(e=>{
+    const place=LZ_PLACE[e.timeZone]||LZ_PLACE[{melbourne:'Australia/Melbourne',sydney:'Australia/Sydney',brisbane:'Australia/Brisbane'}[e.city]]||LZ_PLACE['Australia/Melbourne'];
+    const price=parseFloat(String(e.priceFrom||'').replace(/[^0-9.]/g,''));
+    const link=safeExternalUrl(e.ticketUrl);const image=safeExternalUrl(e.image);
+    const ev={'@type':'Event',name:tt[e.id]||e.title,startDate:new Date(e.start).toISOString(),eventStatus:'https://schema.org/EventScheduled',eventAttendanceMode:'https://schema.org/OfflineEventAttendanceMode',
+      location:{'@type':'Place',name:e.venue||place[0],address:{'@type':'PostalAddress',streetAddress:e.address||undefined,addressLocality:place[0],addressRegion:place[1],addressCountry:place[2]}},
+      organizer:{'@type':'Organization',name:'候场喜剧 Loading Zone Comedy',url:LZ_ORIGIN}};
+    if(e.description)ev.description=String(e.description).slice(0,500);
+    if(image)ev.image=[image];
+    if(link)ev.offers={'@type':'Offer',url:link,availability:'https://schema.org/InStock',...(Number.isFinite(price)&&price>0?{price:price.toFixed(2),priceCurrency:place[2]==='NZ'?'NZD':'AUD'}:{})};
+    return ev});
+}
+function lzUpdateEventsLd(){try{if(!document.head)return;let el=document.getElementById('lz-events-ld');const r=lzRoute();const events=(r==='home'||r==='shows')?lzEventsLd():[];if(!events.length){if(el)el.remove();return}if(!el){el=document.createElement('script');el.type='application/ld+json';el.id='lz-events-ld';document.head.appendChild(el)}const json=JSON.stringify({'@context':'https://schema.org','@graph':events}).replace(/</g,'\\u003c');if(el.textContent!==json)el.textContent=json}catch{}}
+const wireBeforeLd=wire;
+wire=function(){wireBeforeLd();lzUpdateEventsLd()};

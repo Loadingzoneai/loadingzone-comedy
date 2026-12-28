@@ -32,8 +32,13 @@
   ],
   "rewrites": [
     {
+      "source": "/:page(shows|gallery|membership|benefits|services|login|admin|about|shop)",
+      "destination": "/index.html"
+    },
+    {
       "source": "/api/admin/test-email",
       "destination": "/api/admin/members"
     }
-  ]
+  ],
+  "trailingSlash": false
 }

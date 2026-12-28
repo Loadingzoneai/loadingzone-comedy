@@ -12,8 +12,8 @@
   const saveCo = () => { try { sessionStorage.setItem('lz_checkout', JSON.stringify(co)); } catch {} };
   try { cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]') || []; } catch { cart = []; }
   const saveCart = () => { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {} };
-  const route = () => (location.hash.slice(1).split('?')[0] || 'home');
-  const query = () => new URLSearchParams(location.hash.split('?')[1] || '');
+  const route = () => lzRoute();
+  const query = () => lzQuery();
 
   async function loadShop(force) {
     if (shop && !force) return shop;

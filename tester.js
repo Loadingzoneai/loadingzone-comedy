@@ -23,7 +23,7 @@
       const el = document.createElement('div');
       el.id = 'fb-panel'; el.className = 'fb-panel';
       el.innerHTML = `<form id="fb-form"><div class="fb-head"><strong>${t('提建议 / 报问题','Feedback / report a problem')}</strong><button type="button" class="fb-close" aria-label="${t('关闭','Close')}">×</button></div>
-        <p class="note">${t('当前页面：','Current page: ')}${html(location.hash || '#home')}${t('。哪里不好用、看不懂、显示不对，都可以写。','. Tell us anything that is confusing, broken or looks wrong.')}</p>
+        <p class="note">${t('当前页面：','Current page: ')}${html((location.pathname + location.hash))}${t('。哪里不好用、看不懂、显示不对，都可以写。','. Tell us anything that is confusing, broken or looks wrong.')}</p>
         <label>${t('你的名字','Your name')}<input id="fb-name" maxlength="30" value="${html(getName())}"></label>
         <label>${t('建议内容','Your feedback')}<textarea id="fb-msg" rows="5" maxlength="2000" required placeholder="${t('例如：手机上会员页的价格看不清','e.g. the price on the membership page is hard to read on my phone')}"></textarea></label>
         <button class="btn primary" type="submit">${t('发送','Send')}</button><p class="note" id="fb-status" role="status"></p></form>`;
@@ -63,7 +63,7 @@
           try {
             const name = document.getElementById('fb-name').value.trim();
             if (name) setName(name);
-            const r = await fetch('/api/member-profile?action=feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, page: location.hash || '#home', message: document.getElementById('fb-msg').value }) });
+            const r = await fetch('/api/member-profile?action=feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, page: (location.pathname + location.hash), message: document.getElementById('fb-msg').value }) });
             const d = await r.json();
             if (!r.ok) throw new Error(d.error || '发送失败。');
             e.target.innerHTML = `<div class="fb-head"><strong>${t('收到，谢谢！','Thanks, got it!')}</strong><button type="button" class="fb-close" aria-label="${t('关闭','Close')}">×</button></div><p>${t('你的建议已经发给候场团队。还有别的想法可以再点“提建议”。','Your feedback has been sent to the Loading Zone team. Tap Feedback again any time.')}</p>`;
@@ -108,5 +108,5 @@
       try { await fbCall('feedback-status', { id, status }); const f = fbRows.find((x) => x.id === id); if (f) f.status = status; drawFeedback(); } catch (err) { e.target.checked = !e.target.checked; alert(err.message); }
     });
   }
-  try { const r = (location.hash.slice(1).split('?')[0] || 'home'); if (r === 'login' || r === 'admin') render(); } catch {}
+  try { const r = lzRoute(); if (r === 'login' || r === 'admin') render(); } catch {}
 })();

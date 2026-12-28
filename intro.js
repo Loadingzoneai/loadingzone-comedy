@@ -80,9 +80,9 @@
   const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
   /* ---------- 路由与模式 ---------- */
-  const route = () => location.hash.slice(1).split('?')[0] || 'home';
+  const route = () => lzRoute();
   function isReturnFlow() {
-    const q = new URLSearchParams(location.search.slice(1) + '&' + (location.hash.split('?')[1] || ''));
+    const q = lzQuery();
     return RETURN_KEYS.some((k) => q.has(k));
   }
   const forced = () => new URLSearchParams(location.search).get('intro') === '1';
