@@ -159,7 +159,7 @@ fetch('/api/site-content').then(r=>r.json()).then(d=>{if(typeof d.membershipVisi
 // ===== 切换菜单时回到页面顶部 =====
 try{history.scrollRestoration='manual'}catch{}
 let lastRouteForScroll=lzRoute();
-window.addEventListener('hashchange',()=>{const r=lzRoute();if(r!==lastRouteForScroll&&r!=='benefits')setTimeout(()=>window.scrollTo(0,0),0);lastRouteForScroll=r});
+window.addEventListener('hashchange',()=>{const r=lzRoute();if(r!==lastRouteForScroll&&r!=='benefits')setTimeout(()=>window.scrollTo({top:0,left:0,behavior:'instant'}),0);lastRouteForScroll=r});
 
 // ===== 周边开关：正式官网先隐藏周边，预览站照常显示；以后在 Vercel 正式环境加 MERCH_VISIBLE=on 即可打开 =====
 let merchVisible=!/^(www\.)?loadingzonecomedy\.(au|com)$/.test(location.hostname);
