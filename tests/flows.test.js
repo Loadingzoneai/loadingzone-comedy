@@ -93,3 +93,11 @@ assert.deepEqual(p.shows.map(x=>x.id),['s2']);
 assert.equal(A.plan({...content,archiveLog:{ids:[],since:'2027-02-28T00:00:00Z'}},eb,now).added.length,0);
 const again=A.plan({...content,shows:{items:p.shows},gallery:{items:p.gallery},archiveLog:{ids:p.log}},eb,now);assert.equal(again.added.length,0);
 assert.equal(A.cleanTitle('候场邀约|步惊云专场《母老虎》- 2月19日悉尼站'),'步惊云专场《母老虎》')});
+test('auto-archive: tour poster replaces the single city stops once the last show has ended',()=>{const A=require('../lib/archive');
+const base={shows:{items:[{id:'s1',title:'步惊云《母老虎》布里斯班站',start:'2027-02-21T09:30:00Z',published:true}]},gallery:{items:[{id:'a',title:'A',category:'show'},{id:'c',title:'X',category:'special'}]},memberFree:{titles:{}},archiveLog:{ids:[]},
+tours:{items:[{id:'tour-bjy',title:'步惊云《母老虎》',image:'https://x/t.jpg',after:'2027-02-26T12:00:00Z',start:'2027-02-14T08:30:00Z',members:['show-s1','eb-9']}]}};
+const eb=[{id:'9',title:'候场邀约|步惊云专场《母老虎》- 2月14日墨尔本站',start:'2027-02-14T08:30:00Z',end:'2027-02-14T10:30:00Z'}];
+const mid=A.plan(base,eb,Date.parse('2027-02-22T12:00:00Z'));assert.equal(mid.added.length,0);assert.equal(mid.shows.length,0);
+const end=A.plan({...base,shows:{items:mid.shows},archiveLog:{ids:mid.log}},eb,Date.parse('2027-02-27T00:00:00Z'));
+assert.deepEqual(end.gallery.map(x=>x.id),['a','tour-bjy','c']);
+const again=A.plan({...base,shows:{items:[]},gallery:{items:end.gallery},archiveLog:{ids:end.log}},eb,Date.parse('2027-03-01T00:00:00Z'));assert.equal(again.added.length,0)});
