@@ -90,5 +90,6 @@ const p=A.plan(content,eb,now);
 assert.deepEqual(p.gallery.map(x=>x.id),['a','b','show-s1','eb-9','c','eb-6']);
 assert.equal(p.gallery.find(x=>x.id==='eb-9').title,'步惊云《母老虎》墨尔本站');
 assert.deepEqual(p.shows.map(x=>x.id),['s2']);
+assert.equal(A.plan({...content,archiveLog:{ids:[],since:'2027-02-28T00:00:00Z'}},eb,now).added.length,0);
 const again=A.plan({...content,shows:{items:p.shows},gallery:{items:p.gallery},archiveLog:{ids:p.log}},eb,now);assert.equal(again.added.length,0);
 assert.equal(A.cleanTitle('候场邀约|步惊云专场《母老虎》- 2月19日悉尼站'),'步惊云专场《母老虎》')});
