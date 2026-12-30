@@ -201,4 +201,5 @@ function lzUpdateEventsLd(){try{if(!document.head)return;let el=document.getElem
 const wireBeforeLd=wire;
 wire=function(){wireBeforeLd();lzUpdateEventsLd()};
 // 过往演出只显示日期（按演出城市当地日期）
-function dayLabel(value,tz){if(!value)return '';const d=new Date(value);if(!Number.isFinite(+d))return '';return new Intl.DateTimeFormat(lang==='en'?'en-AU':'zh-CN',{year:'numeric',month:'long',day:'numeric',timeZone:zoneOk(tz)}).format(d)}
+// 时间填 0:00 的（只知道月份的演出），只显示年月
+function dayLabel(value,tz){if(!value)return '';const d=new Date(value);if(!Number.isFinite(+d))return '';const z=zoneOk(tz);const hm=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:z}).format(d);const o={year:'numeric',month:'long',timeZone:z};if(hm!=='00:00')o.day='numeric';return new Intl.DateTimeFormat(lang==='en'?'en-AU':'zh-CN',o).format(d)}
