@@ -40,5 +40,11 @@
       "destination": "/api/admin/members"
     }
   ],
-  "trailingSlash": false
+  "trailingSlash": false,
+  "crons": [
+    {
+      "path": "/api/site-content?task=archive",
+      "schedule": "0 16 * * *"
+    }
+  ]
 }
