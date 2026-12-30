@@ -199,3 +199,6 @@ html.no-merch a[href="#shop"],html.no-merch a[href="/shop"]{display:none!importa
 
 /* 顶部导航目录加粗 */
 .nav nav a{font-weight:700}
+
+/* 过往演出：名字里可以换行 */
+.gallery figcaption{white-space:pre-line;line-height:1.35;border-radius:14px}
